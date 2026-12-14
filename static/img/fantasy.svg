@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="fantasyGrad" x1="80" y1="436" x2="438" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6359F"/>
+      <stop offset="52%" stop-color="#B042FF"/>
+      <stop offset="100%" stop-color="#22E1FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M 431.33 240.66 A 176.00 176.00 0 1 1 289.58 83.23" stroke="url(#fantasyGrad)" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="386.79" cy="138.23" r="34.0" fill="url(#fantasyGrad)"/>
+  <path d="M 141.15 321.06 L 212.62 173.13 Q 218.00 162.00 224.56 176.96 L 311.64 375.70 A 132.00 132.00 0 0 1 141.15 321.06 Z" fill="url(#fantasyGrad)"/>
+  <path d="M 327.47 366.98 L 277.78 253.58 L 293.45 217.82 Q 296.00 212.00 301.05 222.11 L 359.17 338.34 A 132.00 132.00 0 0 1 327.47 366.98 Z" fill="url(#fantasyGrad)"/>
+</svg>

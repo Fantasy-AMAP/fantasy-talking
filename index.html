@@ -1,665 +1,219 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description"
-    content="[ACM MM 2025] FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis">
-  <meta name="keywords" content="Video Generation, Diffusion Models">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <!-- More research下拉菜单 开始 -->
-  <div
-    style="width:100%; display: flex; justify-content: center; align-items: center; margin-top: 20px; position: relative; z-index: 100;">
-    <div style="position: relative; display:inline-block;">
-      <button id="moreResearchBtn"
-        style="background-color: #fff; color: #333; padding: 10px 24px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; cursor: pointer;">
-        More research ▼
-      </button>
-      <div id="moreResearchDropdown"
-        style="display: none; position: absolute; left: 0; top: 110%; background: #fff; border: 1px solid #ccc; border-radius: 5px; box-shadow:0 6px 12px rgba(0,0,0,0.1); min-width: 180px; z-index: 999;">
-      </div>
-    </div>
-  </div>
-  <!-- More research下拉菜单 结束 -->
-
   <title>FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis</title>
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag('js', new Date());
-
-    gtag('config', 'G-PYVRSFMDRL');
-  </script>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <meta name="description" content="Animate a portrait from a single image and a voice recording. Watch FantasyTalking in action, explore the ACM MM 2025 paper and try the open-source model.">
+  <meta name="theme-color" content="#09090f">
+  <meta property="og:title" content="FantasyTalking | Fantasy AIGC Team">
+  <meta property="og:description" content="Realistic Talking Portrait Generation via Coherent Motion Synthesis · ACM MM 2025">
+  <meta property="og:image" content="https://fantasy-amap.github.io/fantasy-talking/assets/fantasy-talking-brand.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/img/fantasy.svg">
+  <link rel="preload" href="static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/index.css?v=2">
+  <script defer src="static/js/index.js?v=2"></script>
 </head>
+<body id="top">
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.6c0-1.6 1.65-2.54 3.02-1.74l12.25 7.4a2 2 0 0 1 0 3.48L8.02 21.14C6.65 21.94 5 21 5 19.4Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10.5 10.5 0 0 1 0 14"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 1-2Zm8 0v6h6M8 12h7m-7 4h5"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.3-.52-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.06.79 2.15v3.18c0 .31.2.68.79.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M2 12h20M2 6h20M2 18h20"/></symbol>
+    <symbol id="wave" viewBox="0 0 36 24"><path stroke-width="2.6" d="M2 11v3m5-7v10M12 3v18m5-13v8m5-11v14m5-10v6m5-4v2"/></symbol>
+  </svg>
 
-<body>
-
-  <section class="hero-transparent hero-landing">
-    <div class="container is-max-desktop hero-shell">
-      <div class="hero-stack has-text-centered">
-        <h1 class="title is-1 publication-title hero-title">FantasyTalking</h1>
-        <p class="subtitle hero-subtitle">Realistic Talking Portrait Generation via Coherent Motion Synthesis</p>
-
-        <div class="publication-authors">
-          <div class="hero-authors">
-            <span class="author-block"><a href="https://github.com/chaochao0">Mengchao Wang</a><sup>1*</sup></span>
-            <span class="author-block"><a href="https://github.com/wangqiang9">Qiang Wang</a><sup>1*</sup></span>
-            <span class="author-block"><a href="https://frankjiang.github.io">Fan Jiang</a><sup>1†</sup></span>
-          </div>
-          <div class="hero-authors">
-            <span class="author-block"><a href="https://github.com/Peppa12134">Yaqi Fan</a><sup>2</sup></span>
-            <span class="author-block"><a href="https://github.com/bruce2233/">Yunpeng Zhang</a><sup>1,2</sup></span>
-            <span class="author-block"><a href="https://qugank.github.io/">YongGang Qi</a><sup>2‡</sup></span>
-            <span class="author-block"><a href="https://github.com/Fantasy-AMAP">Kun Zhao</a><sup>1</sup></span>
-            <span class="author-block"><a href="https://github.com/Fantasy-AMAP">Mu Xu</a><sup>1</sup></span>
-          </div>
-        </div>
-
-        <div class="publication-authors hero-affiliations">
-          <span class="author-block"><sup>1</sup>AMAP, Alibaba Group</span>
-          <span class="author-block"><sup>2</sup>Beijing University of Posts and Telecommunications</span>
-        </div>
-
-        <div class="publication-authors hero-notes">
-          <span class="author-block"><sup>*</sup>Equal contribution</span>
-          <span class="author-block"><sup>†</sup>Project lead</span>
-          <span class="author-block"><sup>‡</sup>Corresponding author</span>
-        </div>
-
-        <div class="publication-links">
-          <span class="link-block">
-            <a href="https://dl.acm.org/doi/pdf/10.1145/3746027.3755217"
-              class="external-link button is-normal is-rounded is-dark">
-              <span class="icon">
-                <i class="fas fa-file-pdf"></i>
-              </span>
-              <span>ACM MM 2025</span>
-            </a>
-          </span>
-          <span class="link-block">
-            <a href="https://arxiv.org/abs/2504.04842" class="external-link button is-normal is-rounded is-dark">
-              <span class="icon">
-                <i class="ai ai-arxiv"></i>
-              </span>
-              <span>arXiv</span>
-            </a>
-          </span>
-          <span class="link-block">
-            <a href="https://github.com/Fantasy-AMAP/fantasy-talking"
-              class="external-link button is-normal is-rounded is-dark">
-              <span class="icon">
-                <i class="fab fa-github"></i>
-              </span>
-              <span>Code</span>
-            </a>
-          </span>
-          <span class="link-block">
-            <a href="https://huggingface.co/acvlab/FantasyTalking"
-              class="external-link button is-normal is-rounded is-dark" target="_blank">
-              <span class="icon">
-                <img class="brand-icon" src="./static/img/huggingface.svg" alt="HuggingFace">
-              </span>
-              <span>Model</span>
-            </a>
-          </span>
-          <span class="link-block">
-            <a href="https://modelscope.cn/models/amap_cvlab/FantasyTalking"
-              class="external-link button is-normal is-rounded is-dark" target="_blank">
-              <span class="icon">
-                <img class="brand-icon" src="./static/img/modelscope.svg" alt="ModelScope">
-              </span>
-              <span>Model</span>
-            </a>
-          </span>
-        </div>
-      </div>
+  <header class="wrap">
+    <a class="brand" href="https://fantasy-amap.github.io/">
+      <img src="static/img/fantasy.svg" alt="" width="42" height="42">Fantasy AIGC <span>Team</span>
+    </a>
+    <nav id="nav" aria-label="Project">
+      <a href="#gallery">Gallery</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#method">Method</a>
+      <a href="#BibTeX">Citation</a>
+    </nav>
+    <div class="quick-links">
+      <a class="github" href="https://github.com/Fantasy-AMAP/fantasy-talking" aria-label="GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+      <a class="demo button" href="https://huggingface.co/spaces/acvlab/FantasyTalking">Try demo <svg><use href="#arrow"/></svg></a>
+      <button type="button" id="menu" aria-label="Navigation" aria-controls="nav" aria-expanded="false"><svg><use href="#bars"/></svg></button>
     </div>
-  </section>
+  </header>
 
-
-  <section class="section section-intro">
-    <div class="container is-max-desktop">
-      <!-- <div class="prompt-wrap-main full-screen-wrap"> -->
-      <!-- <div class="loading-placeholder"> -->
-      <!-- <div class="loading-text">Loading...</div> -->
-      <!-- <div class="loading-icon">☕</div> -->
-      <!-- </div> -->
-      <!-- <video poster="" autoplay controls muted loop playsinline
-              style="width:50%; height: auto; object-fit: contain;">
-          <source src="./assets/FantasyTalking_Supplementary_720p.mp4"
-                  type="video/mp4">
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="portrait">
+        <video id="preview" muted loop playsinline poster="assets/posters/17.webp" preload="none" aria-label="FantasyTalking portrait in neon light">
+          <source src="assets/17.mp4" type="video/mp4">
         </video>
-      </div> -->
-      <div class="video-container">
-        <iframe src="https://www.youtube.com/embed/L8iBGuuJKlE" title="YouTube video player" frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
       </div>
-      <div class="columns is-vcentered columns-offset-lg">
-        <div class="content has-text-justified">
-          <p>
-            Creating a realistic animatable avatar from a single static portrait remains challenging. Existing
-            approaches often struggle to capture subtle facial expressions, the associated global body movements, and
-            the dynamic background. To address these limitations, we propose a novel framework that leverages a
-            pretrained video diffusion transformer model to generate high-fidelity, coherent talking portraits with
-            controllable motion dynamics. At the core of our work is a dual-stage audio-visual alignment strategy. In
-            the first stage, we employ a clip-level training scheme to establish coherent global motion by aligning
-            audio-driven dynamics across the entire scene, including the reference portrait, contextual objects, and
-            background. In the second stage, we refine lip movements at the frame level using a lip-tracing mask,
-            ensuring precise synchronization with audio signals. To preserve identity without compromising motion
-            flexibility, we replace the commonly used reference network with a facial-focused cross-attention module
-            that effectively maintains facial consistency throughout the video. Furthermore, we integrate a motion
-            intensity modulation module that explicitly controls expression and body motion intensity, enabling
-            controllable manipulation of portrait movements beyond mere lip motion. Extensive experimental results show
-            that our proposed approach achieves higher quality with better realism, coherence, motion intensity, and
-            identity preservation.
-          </p>
+      <svg class="ribbon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="light">
+            <stop stop-color="#7564ef"/><stop offset=".32" stop-color="#ce82ff"/>
+            <stop offset=".6" stop-color="#9b8cff"/><stop offset=".89" stop-color="#ff76c3"/>
+            <stop offset="1" stop-color="#9459ea"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#light)"></g>
+      </svg>
+      <div class="wrap hero-content">
+        <p class="venue"><svg aria-hidden="true"><use href="#wave"/></svg> ACM MM 2025</p>
+        <h1 id="title">Fantasy<span>Talking</span></h1>
+        <p class="subtitle">Realistic Talking Portrait Generation<br> via Coherent Motion Synthesis</p>
+        <div class="actions">
+          <a href="assets/fantasytalking.mp4" id="watch" class="button primary"><svg><use href="#play"/></svg>Watch video <span>2:03</span></a>
+          <a href="https://arxiv.org/abs/2504.04842" class="button"><svg><use href="#paper"/></svg>Paper</a>
+          <a href="https://huggingface.co/acvlab/FantasyTalking" class="button"><svg><use href="#cube"/></svg>Model</a>
+        </div>
+        <div class="preview-controls">
+          <button class="circle" id="audio" aria-label="Unmute preview"><svg><use href="#mute"/></svg></button>
+          <button class="circle" id="motion" aria-label="Play preview"><svg><use href="#play"/></svg></button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="hero-body">
-      <!-- <div class="container" style="max-width: 50%;"> -->
-      <div class="container is-max-desktop section-title-flat">
-        <h2 class="title is-3">Generated Videos </h2>
-        <p> FantasyTalking can generate highly realistic lip synchronization, ensuring that the character's mouth
-          movements match the audio. Supports various styles of avatars, whether realistic or cartoon, and can generate
-          high-quality conversation videos. </p>
+    <section class="wrap gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-heading">
+        <h2 id="gallery-title">Video gallery</h2>
+        <div class="filters" role="group" aria-label="Video category">
+          <button aria-pressed="true" data-filter="all">All</button>
+          <button aria-pressed="false" data-filter="realistic">Realistic</button>
+          <button aria-pressed="false" data-filter="stylized">Stylized</button>
+        </div>
+        <div class="arrows">
+          <button class="circle previous" aria-label="Previous videos"><svg><use href="#next"/></svg></button>
+          <button class="circle" aria-label="Next videos"><svg><use href="#next"/></svg></button>
+        </div>
       </div>
-    </div>
-    <!-- <div class="container" style="max-width: 60%;"> -->
-    <div class="container is-max-desktop">
-      <div class="hero-body section-body-tight">
-        <div class="container container-wide">
-          <!-- <video poster="" autoplay controls muted loop playsinline> -->
-          <!-- <source src="./static/magic_human_video/long_video/case1.mp4" -->
-          <!-- type="video/mp4"> -->
-          <!-- </video> -->
-          <!-- <h3 class="title is-4"></h3>  -->
-          <div id="results-carousel" class="results-carousel results-offset-tight">
-            <div class="prompt-wrap">
-              <!-- <video poster="" controls muted loop playsinline> -->
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/1.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <!-- <video poster="" controls muted loop playsinline> -->
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/38.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/3.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/5.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/11.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/30.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
+      <div class="clips" role="group" aria-label="Generated videos"></div>
+    </section>
 
+    <section class="wrap section" id="comparison" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <h2 id="comparison-title">Model comparison</h2>
+        <div class="arrows">
+          <span id="position" aria-live="polite"></span>
+          <button class="circle previous" aria-label="Previous comparison"><svg><use href="#next"/></svg></button>
+          <button class="circle" aria-label="Next comparison"><svg><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <p class="description">From left to right, each clip shows the reference, OmniHuman-1 and FantasyTalking. Follow the speaker’s lips, then compare head movements and gestures.</p>
+      <div class="comparison-player">
+        <video id="comparison-video" aria-label="Model comparison" playsinline controls loop preload="none"></video>
+        <button id="compare-play" aria-label="Play comparison"><span class="circle"><svg><use href="#play"/></svg></span></button>
+      </div>
+    </section>
 
-
-            <!-- <div class="prompt-wrap">
-            <video poster="" autoplay controls muted loop playsinline>
-              <source src="./assets/25.mp4"
-                      type="video/mp4">
-            </video>
-            <div class="prompt"></div>
-          </div> -->
-
-            <!-- <div class="prompt-wrap">
-            <video poster="" autoplay controls muted loop playsinline>
-              <source src="./assets/28.mp4"
-                      type="video/mp4">
-            </video>
-            <div class="prompt"></div>
-          </div> -->
-
+    <section class="wrap section" id="method" aria-labelledby="method-title">
+      <div class="method-grid">
+        <div>
+          <h2 id="method-title">How FantasyTalking works</h2>
+          <p class="description">FantasyTalking animates a single portrait from a voice recording. It adapts the Wan2.1 video diffusion model to learn motion at two time scales.</p>
+          <div class="stage">
+            <h3>Motion across the clip</h3>
+            <p>The model first learns how a speaker’s expressions, body and surroundings move together over the course of a recording.</p>
+          </div>
+          <div class="stage">
+            <h3>Lip sync in each frame</h3>
+            <p>A mask tracks the lips so the model can refine mouth movements for each sound. A separate attention layer uses facial features from the portrait to preserve the speaker’s identity.</p>
           </div>
         </div>
-        <!-- <div class="container" style="max-width: 80%;"> -->
-        <!-- <h3 class="title is-4"></h3>  -->
-        <!-- <div id="results-carousel" class="carousel results-carousel" style="margin-top: -1.3rem;"> -->
-        <!--  -->
-        <!-- </div> -->
-        <!-- </div> -->
-
-
+        <figure class="results">
+          <figcaption>What changes with two stages?</figcaption>
+          <p>Adding frame-level training to clip-level training raises lip-sync confidence from 1.98 to 3.15 while keeping the amount of subject motion similar.</p>
+          <table>
+            <thead><tr><th scope="col">Alignment</th><th scope="col">Sync-C ↑</th><th scope="col">SD ↑</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Clip only</th><td>1.98</td><td>13.66</td></tr>
+              <tr><th scope="row">Frame only</th><td>3.54</td><td>8.22</td></tr>
+              <tr><th scope="row">Both stages</th><td>3.15</td><td>13.78</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Sync-C measures lip-sync confidence. Subject dynamics (SD) measures foreground motion using optical flow.</p>
+          <a class="text-link" href="https://arxiv.org/html/2504.04842v1#S5.T4">Wild Talking dataset · Table 4 <svg><use href="#arrow"/></svg></a>
+        </figure>
       </div>
-    </div>
-  </section>
+      <details>
+        <summary>Model architecture<svg><use href="#next"/></svg></summary>
+        <p class="description">The motion network in the paper controls facial and body motion intensity separately. The public checkpoint provides the audio conditioning weights.</p>
+        <a class="diagram" href="assets/幻灯片1.png" target="_blank" rel="noopener">
+          <img loading="lazy" src="assets/幻灯片1.png" width="1440" height="576" alt="FantasyTalking architecture with audio and face cross-attention in the diffusion transformer and a motion network for facial landmarks and body joints. Open the full-size diagram.">
+        </a>
+      </details>
+    </section>
 
-  <!-- Realistic Talking Videos -->
-  <section class="section">
-    <div class="hero-body">
-      <!-- <div class="container" style="max-width: 50%;"> -->
-      <div class="container is-max-desktop section-title-tight">
-        <h2 class="title is-3">Realistic Talking Videos</h2>
-        <p> FantasyTalking supports the generation of realistic talking videos with various body ranges and
-          orientations, including close-up portraits, half-body, full-body, as well as front-facing and side-facing
-          poses. </p>
-      </div>
-    </div>
-
-    <!-- <div class="container" style="max-width: 60%;"> -->
-    <div class="container is-max-desktop">
-      <div class="hero-body section-body-tight">
-        <div class="container container-wide">
-          <!-- <h3 class="title is-4"></h3>  -->
-          <div id="results-carousel" class="results-carousel results-offset-tight">
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/15.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/17.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/19.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/2.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap prompt-offset-sm">
-              <video poster="" autoplay controls muted loop playsinline class="video-height-190">
-                <source src="./assets/13.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline class="video-height-200">
-                <source src="./assets/24.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/20.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap mid-video">
-              <video poster="" autoplay controls muted loop playsinline class="video-height-400">
-                <source src="./assets/4.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/9.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-          </div>
+    <section class="wrap section publication" id="publication" aria-labelledby="publication-title">
+      <img class="artwork" src="assets/fantasy-talking-brand.webp" alt="Fantasy AIGC Team concept cover for FantasyTalking, a voice forming a translucent face" width="1672" height="941" fetchpriority="low">
+      <div>
+        <p class="venue">ACM MM 2025</p>
+        <h2 id="publication-title">FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis</h2>
+        <div class="authors">
+          <a href="https://github.com/chaochao0">Mengchao Wang<sup>1*</sup></a>
+          <a href="https://github.com/wangqiang9">Qiang Wang<sup>1*</sup></a>
+          <a href="https://frankjiang.github.io">Fan Jiang<sup>1†</sup></a>
+          <a href="https://github.com/Peppa12134">Yaqi Fan<sup>2</sup></a>
+          <a href="https://github.com/bruce2233/">Yunpeng Zhang<sup>1,2</sup></a>
+          <a href="https://qugank.github.io/">Yonggang Qi<sup>2‡</sup></a>
+          <a href="https://github.com/Fantasy-AMAP">Kun Zhao<sup>1</sup></a>
+          <a href="https://github.com/Fantasy-AMAP">Mu Xu<sup>1</sup></a>
+        </div>
+        <p class="note"><span>¹ AMAP, Alibaba Group</span> <span>² Beijing University of Posts and Telecommunications</span></p>
+        <p class="note"><span>* Equal contribution</span> <span>† Project lead</span> <span>‡ Corresponding author</span></p>
+        <div class="resources">
+          <a class="text-link" href="https://dl.acm.org/doi/10.1145/3746027.3755217">ACM Digital Library <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://arxiv.org/pdf/2504.04842">PDF <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://github.com/Fantasy-AMAP/fantasy-talking">GitHub <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://huggingface.co/acvlab/FantasyTalking">Hugging Face <svg><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://www.modelscope.cn/models/amap_cvlab/FantasyTalking">ModelScope <svg><use href="#arrow"/></svg></a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-
-  <!-- Comparison with closed-source methods -->
-  <section class="section">
-    <div class="hero-body">
-      <!-- <div class="container" style="max-width: 50%;"> -->
-      <div class="container is-max-desktop section-title-tight">
-        <h2 class="title is-3">Diverse Character Styles</h2>
-        <p> FantasyTalking can animate characters and animals in various styles, generating dynamic, expressive, and
-          naturally realistic stylized videos.
-        </p>
+    <section class="wrap citation" id="BibTeX" aria-labelledby="cite-title">
+      <div class="section-heading">
+        <h2 id="cite-title">Citation</h2>
+        <button class="button" id="copy">
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+          <span aria-live="polite">Copy BibTeX</span>
+        </button>
       </div>
-    </div>
-    <!-- <div class="container" style="max-width: 60%;"> -->
-    <div class="container is-max-desktop">
-      <div class="hero-body section-body-tight">
-        <div class="container container-wide">
-          <!-- <h3 class="title is-4"></h3>  -->
-          <div id="results-carousel" class="results-carousel results-offset-tight">
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/26.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/16.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/23.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/10.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/7.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/6.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline class="video-offset-lg">
-                <source src="./assets/8.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/22.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/14.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/21.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/34.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/27.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-
-
-            <div class="prompt-wrap">
-              <video poster="" autoplay controls muted loop playsinline class="video-height-300">
-                <source src="./assets/35.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline >
-                  <source src="./assets/36.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-
-
-
-
-
-
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline style="height:300px; object-fit: contain">
-                  <source src="./assets/33.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-
-
-
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline style="height:300px; object-fit: contain">
-                  <source src="./assets/32.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/25.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-
-
-            <!-- <div class="prompt-wrap">
-                <video poster="" autoplay controls muted loop playsinline>
-                  <source src="./assets/18.mp4"
-                          type="video/mp4">
-                </video>
-                <div class="prompt"></div>
-            </div> -->
-
-
-
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- Comparison with closed-source methods -->
-  <section class="section">
-    <div class="hero-body">
-      <!-- <div class="container" style="max-width: 50%;"> -->
-      <div class="container is-max-desktop section-title-tight">
-        <h2 class="title is-3">Comparison with closed-source methods </h2>
-        <p> We compared the performance of our FantasyTalking model with OmniHuman-1, the current SOTA method for
-          multimodality-conditioned human video generation. </p>
-      </div>
-    </div>
-    <!-- <div class="container" style="max-width: 60%;"> -->
-    <div class="container is-max-desktop">
-      <div class="hero-body section-body-tight">
-        <div class="container container-wide">
-          <!-- <h3 class="title is-4"></h3>  -->
-          <div id="results-carousel" class="results-carousel results-offset-tight comparison-grid">
-            <div class="prompt-wrap-">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比OmniHuman - 蔬菜人.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比OmniHuman-哪吒-eng.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比 OmniHuman - 戴眼镜的女人（横版）- eng.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比 OmniHuman - 男主播.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比OmniHuman - 抽烟男.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比OmniHuman - 人群背景帽子男.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比 OmniHuman - 木偶娃娃.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比 OmniHuman - 卡通冰激凌售货员.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-            <div class="prompt-wrap- prompt-offset-md">
-              <video poster="" autoplay controls muted loop playsinline>
-                <source src="./assets/对比/对比 OmniHuman - 卡通开车男孩.mp4" type="video/mp4">
-              </video>
-              <div class="prompt"></div>
-            </div>
-
-
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Architecture -->
-
-  <section class="section">
-    <div class="container is-max-desktop section-title-tight">
-      <h2 class="title is-3">Architecture Overview</h2>
-      <div class="container container-wide">
-        <img src="./assets/幻灯片1.png" alt="Full Body">
-      </div>
-
-      <div class="columns is-centered has-text-centered columns-offset-md">
-        <div class="column is-full-width">
-          <div class="content has-text-justified">
-            <p>
-              FantasyTalking is built upon the Wan2.1 video diffusion transformer model to generate highly realistic and
-              visually coherent talking portraits. Leveraging a dual-stage audio-visual alignment training process, our
-              method effectively captures the relationship between audio signals and lip movements, facial expressions,
-              as well as body motions. To enhance identity consistency within the generated videos, we propose a
-              face-focused method to accurately preserve identity features. Additionally, a motion network is utilized
-              to control the magnitude of facial expressions and body movements, ensuring natural and varied animations.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <h2 class="title">BibTeX</h2>
       <pre><code>@inproceedings{wang2025fantasytalking,
-  title={Fantasytalking: Realistic talking portrait generation via coherent motion synthesis},
-  author={Wang, Mengchao and Wang, Qiang and Jiang, Fan and Fan, Yaqi and Zhang, Yunpeng and Qi, Yonggang and Zhao, Kun and Xu, Mu},
-  booktitle={Proceedings of the 33rd ACM International Conference on Multimedia},
-  pages={9891--9900},
-  year={2025}
+  title     = {{FantasyTalking}: Realistic Talking Portrait Generation via Coherent Motion Synthesis},
+  author    = {Wang, Mengchao and Wang, Qiang and Jiang, Fan and Fan, Yaqi and
+               Zhang, Yunpeng and Qi, Yonggang and Zhao, Kun and Xu, Mu},
+  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia},
+  pages     = {9891--9900},
+  year      = {2025},
+  doi       = {10.1145/3746027.3755217}
 }</code></pre>
-    </div>
-  </section>
+    </section>
+  </main>
 
-
-
-  <footer class="site-footer">
-    Some images and audio are from <a href="https://fudan-generative-vision.github.io/hallo3/#/">Hallo3</a>, <a
-      href="https://magicinfinite.github.io/">MagicInfinite</a>, <a
-      href="https://omnihuman-lab.github.io/">OmniHuman-1</a>. The webpage template was based on <a
-      href="https://github.com/nerfies/nerfies.github.io">nerfies</a>.
+  <footer class="wrap">
+    <p>Some reference images and audio come from <a href="https://fudan-generative-vision.github.io/hallo3/#/">Hallo3</a>, <a href="https://magicinfinite.github.io/">MagicInfinite</a> and <a href="https://omnihuman-lab.github.io/">OmniHuman-1</a>.</p>
+    <a class="text-link" href="https://fantasy-amap.github.io/">More from Fantasy AIGC Team <svg><use href="#arrow"/></svg></a>
   </footer>
 
-  <script src="./static/js/more-research.js"></script>
-  <script>
-    loadMoreResearchDropdown({
-      mountId: "moreResearchDropdown",
-      jsonUrl: "https://raw.githubusercontent.com/Fantasy-AMAP/.github/refs/heads/main/profile/research.json"
-    });
-  </script>
-
+  <dialog aria-labelledby="player-title" id="player">
+    <div class="player-heading">
+      <h2 id="player-title"></h2>
+      <button autofocus class="circle" aria-label="Close video"><svg><use href="#close"/></svg></button>
+    </div>
+    <video playsinline controls preload="none"></video>
+    <p role="status" id="playback-error" hidden>Playback failed. Open the video directly using the link below.</p>
+    <div class="player-links">
+      <a class="text-link" href="https://www.youtube.com/watch?v=L8iBGuuJKlE">Original on YouTube <svg><use href="#arrow"/></svg></a>
+      <a class="text-link" id="direct">Open video <svg><use href="#arrow"/></svg></a>
+    </div>
+  </dialog>
 </body>
-
 </html>
