@@ -12,8 +12,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="static/img/fantasy.svg">
   <link rel="preload" href="static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/index.css?v=2">
-  <script defer src="static/js/index.js?v=2"></script>
+  <link rel="stylesheet" href="static/css/index.css?v=3">
+  <script defer src="static/js/index.js?v=3"></script>
 </head>
 <body id="top">
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -70,7 +70,8 @@
         <h1 id="title">Fantasy<span>Talking</span></h1>
         <p class="subtitle">Realistic Talking Portrait Generation<br> via Coherent Motion Synthesis</p>
         <div class="actions">
-          <a href="assets/fantasytalking.mp4" id="watch" class="button primary"><svg><use href="#play"/></svg>Watch video <span>2:03</span></a>
+          <a href="assets/fantasytalking.mp4" id="watch" class="button primary"
+             data-hls="https://amap-cvlab.oss-cn-zhangjiakou.aliyuncs.com/github/fantasy-talking/film/master.m3u8"><svg><use href="#play"/></svg>Watch video <span>2:03</span></a>
           <a href="https://arxiv.org/abs/2504.04842" class="button"><svg><use href="#paper"/></svg>Paper</a>
           <a href="https://huggingface.co/acvlab/FantasyTalking" class="button"><svg><use href="#cube"/></svg>Model</a>
         </div>
@@ -206,6 +207,7 @@
   <dialog aria-labelledby="player-title" id="player">
     <div class="player-heading">
       <h2 id="player-title"></h2>
+      <select id="film-quality" aria-label="Video quality" hidden></select>
       <button autofocus class="circle" aria-label="Close video"><svg><use href="#close"/></svg></button>
     </div>
     <video playsinline controls preload="none"></video>

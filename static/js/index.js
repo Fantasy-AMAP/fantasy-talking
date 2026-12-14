@@ -121,7 +121,63 @@ const comparison = document.querySelector('#comparison-video');
 const playComparison = document.querySelector('#compare-play');
 const watch = document.querySelector('#watch');
 const playbackError = document.querySelector('#playback-error');
+const quality = document.querySelector('#film-quality');
 let resumePreview = false;
+
+async function playFilm(signal) {
+  const url = watch.dataset.hls;
+  const Hls = await import('../vendor/hls.min.js').then(() => window.Hls, () => null);
+  if (signal.aborted) return;
+
+  let stream;
+  function release() {
+    stream?.destroy();
+    stream = null;
+    quality.hidden = true;
+  }
+
+  function fallback() {
+    const time = video.currentTime;
+    release();
+    playbackError.hidden = true;
+    video.src = watch.href;
+    if (time) video.currentTime = time;
+    startPlayback(signal);
+  }
+
+  signal.addEventListener('abort', release, { once: true });
+  if (Hls?.isSupported()) {
+    stream = new Hls({ maxBufferLength: 18, maxMaxBufferLength: 24, backBufferLength: 12 });
+    stream.once(Hls.Events.MANIFEST_PARSED, (_, { levels }) => {
+      if (levels.length > 1) {
+        quality.replaceChildren(new Option('Auto', '-1'), ...levels.map((level, index) =>
+          new Option(level.height + 'p', index)));
+        quality.hidden = false;
+      }
+      startPlayback(signal);
+    });
+    quality.addEventListener('change', () => {
+      if (stream) stream.currentLevel = Number(quality.value);
+    }, { signal });
+    stream.on(Hls.Events.ERROR, (_, data) => {
+      if (data.fatal && stream) fallback();
+    });
+    stream.loadSource(url);
+    stream.attachMedia(video);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.addEventListener('error', fallback, { once: true, signal });
+    video.src = url;
+    startPlayback(signal);
+  } else {
+    fallback();
+  }
+}
+
+function startPlayback(signal) {
+  video.play().catch(error => {
+    if (!signal.aborted && error.name !== 'AbortError' && error.name !== 'NotAllowedError') playbackError.hidden = false;
+  });
+}
 
 function showPlayer(id, title) {
   const film = id === 'film';
@@ -134,12 +190,21 @@ function showPlayer(id, title) {
   document.querySelector('#direct').href = src;
   playbackError.hidden = true;
   video.poster = 'assets/posters/' + id + '.webp';
-  video.src = src;
   video.loop = !film;
   player.showModal();
-  video.play().catch(error => {
-    if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') playbackError.hidden = false;
-  });
+  const session = new AbortController();
+  player.addEventListener('close', () => {
+    session.abort();
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (resumePreview) playPreview();
+  }, { once: true });
+  if (film) playFilm(session.signal);
+  else {
+    video.src = src;
+    startPlayback(session.signal);
+  }
 }
 
 watch.onclick = event => {
@@ -150,12 +215,6 @@ watch.onclick = event => {
 player.querySelector('button').onclick = () => player.close();
 player.addEventListener('click', event => {
   if (event.target === player) player.close();
-});
-player.addEventListener('close', () => {
-  video.pause();
-  video.removeAttribute('src');
-  video.load();
-  if (resumePreview) playPreview();
 });
 
 const comparisons = [

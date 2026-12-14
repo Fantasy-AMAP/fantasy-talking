@@ -327,6 +327,7 @@ dialog {
 dialog::backdrop { background: #06060cee; backdrop-filter: blur(16px); }
 .player-heading, .player-links { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem .25rem; }
 .player-heading h2 { font-size: 1.35rem; letter-spacing: -.025em; }
+#film-quality { margin-left: auto; padding: .35rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
 dialog video { border-radius: 12px; width: 100%; height: min(76dvh, 65vw); max-height: calc(96dvh - 145px); background: #000; object-fit: contain; }
 /* Leave room below the 16:9 film for controls so they clear the embedded subtitles. */
 dialog video:not([loop]):not(:fullscreen) {
